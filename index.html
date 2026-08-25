@@ -390,13 +390,30 @@ function renderStats() {
     '<div class="stat"><div class="sn">'+dn.length+'</div><div class="sl">feitas</div></div>';
 }
 
+var CU_MEMBERS_LIST = [
+  {id:'49091809', name:'Bia Viana'},
+  {id:'112019837', name:'Willian Alves'},
+  {id:'112019839', name:'Nathalia Giraldez'},
+  {id:'176515725', name:'Igor Martins'},
+  {id:'81419683', name:'Ricardo Lemos'},
+  {id:'230454871', name:'Fúbia Lima Tejada'},
+  {id:'112128109', name:'Gilmar Sousa'},
+  {id:'101254996', name:'Alexandre Lima'}
+];
+
 function renderWhoFilter() {
   var sel = document.getElementById('sel-who');
   var cur = sel.value;
-  var ps = getPessoas();
-  sel.innerHTML = '<option value="">Todos</option>' + ps.map(function(p){
-    return '<option value="'+p+'"'+(p===cur?' selected':'')+'>'+p+'</option>';
-  }).join('');
+  if (filter === 'trabalho') {
+    sel.innerHTML = '<option value="">Todos</option>' + CU_MEMBERS_LIST.map(function(m){
+      return '<option value="'+m.name+'"'+(m.name===cur?' selected':'')+'>'+m.name+'</option>';
+    }).join('');
+  } else {
+    var ps = getPessoas();
+    sel.innerHTML = '<option value="">Todos</option>' + ps.map(function(p){
+      return '<option value="'+p+'"'+(p===cur?' selected':'')+'>'+p+'</option>';
+    }).join('');
+  }
 }
 
 function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -667,9 +684,10 @@ document.getElementById('tabs').addEventListener('click', function(e){
   var t = e.target.closest('.tab');
   if (!t) return;
   filter = t.dataset.f;
+  filterWho = '';
   document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on');});
   t.classList.add('on');
-  renderList();
+  render();
 });
 
 // PERSON FILTER
