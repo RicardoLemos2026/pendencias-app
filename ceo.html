@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gestão CEO">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e0e10">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Gestão do CEO</title>
+<style>
+:root{
+  --bg:#0e0e10; --card:#17171a; --card2:#1e1e22; --line:#2b2b31;
+  --tx:#f2efe9; --tx2:#a9a59c; --tx3:#6e6b64;
+  --gold:#c9a15a; --red:#ef6a5b; --amber:#e8b44c; --green:#6fbf8b;
+}
+*{box-sizing:border-box}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+html.ipad{font-size:21px}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);line-height:1.35}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none !important}
+
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem}
+.login-box{width:100%;max-width:23rem;text-align:center}
+.login-box img{width:6.5rem;height:6.5rem;border-radius:1rem;margin-bottom:1rem}
+.login-box h1{font-size:1.3rem;font-weight:600;margin:0 0 1.4rem}
+.login-box input{width:100%;padding:.8rem .9rem;margin-bottom:.7rem;background:var(--card);border:1px solid var(--line);border-radius:.7rem;outline:none}
+.login-box input:focus{border-color:var(--gold)}
+.login-box button{width:100%;padding:.85rem;border:0;border-radius:.7rem;background:var(--gold);color:#17120a;font-weight:700}
+.login-box button:disabled{opacity:.6}
+.erro{color:var(--red);font-size:.9rem;min-height:1.3em;margin:.6rem 0 0}
+
+/* topo */
+header{position:sticky;top:0;z-index:5;background:rgba(14,14,16,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:.7rem 1rem}
+.topo{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.topo img{width:2.2rem;height:2.2rem;border-radius:.5rem}
+.topo h1{font-size:1.05rem;margin:0;font-weight:600;flex:1;min-width:8rem}
+.kpis{display:flex;gap:.5rem}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:.7rem;padding:.3rem .75rem;text-align:center;min-width:4.3rem}
+.kpi b{display:block;font-size:1.25rem;line-height:1.1}
+.kpi span{font-size:.68rem;color:var(--tx2);text-transform:uppercase;letter-spacing:.04em}
+.kpi.red b{color:var(--red)} .kpi.amber b{color:var(--amber)}
+.ghost{background:none;border:1px solid var(--line);border-radius:.6rem;padding:.4rem .7rem;color:var(--tx2);font-size:.85rem}
+.ghost.on{border-color:var(--gold);color:var(--gold)}
+.barra{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.7rem}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;flex:1}
+.tab{background:var(--card);border:1px solid var(--line);border-radius:2rem;padding:.4rem .9rem;color:var(--tx2);font-size:.9rem}
+.tab.on{background:var(--gold);border-color:var(--gold);color:#17120a;font-weight:700}
+.tab small{opacity:.75;margin-left:.25rem}
+select,input[type=date],input[type=text],textarea{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.45rem .6rem;outline:none}
+select:focus,input:focus,textarea:focus{border-color:var(--gold)}
+.novo{background:var(--gold);border:0;border-radius:.6rem;color:#17120a;font-weight:700;padding:.5rem .9rem}
+
+/* aviso */
+.aviso{margin:.8rem 1rem 0;padding:.7rem .9rem;border-radius:.7rem;background:#2a1714;border:1px solid #5a2a24;color:#f3b5ac;font-size:.92rem}
+.aviso.info{background:#1b1a14;border-color:#4a4224;color:#e3d39a}
+
+/* form nova tarefa */
+#form{margin:.8rem 1rem 0;padding:.9rem;background:var(--card);border:1px solid var(--line);border-radius:.9rem}
+#form input[type=text]{width:100%;font-size:1.05rem;padding:.65rem .75rem}
+.linha{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.7rem}
+.rot{font-size:.75rem;color:var(--tx2);text-transform:uppercase;letter-spacing:.05em;margin-right:.2rem}
+.pchip{background:var(--card2);border:1px solid var(--line);border-radius:2rem;padding:.3rem .8rem;color:var(--tx2);font-size:.9rem}
+.pchip.on{background:#2c2415;border-color:var(--gold);color:var(--gold);font-weight:600}
+.mini{background:var(--card2);border:1px solid var(--line);border-radius:.5rem;padding:.3rem .6rem;color:var(--tx2);font-size:.82rem}
+
+/* lista */
+main{padding:.4rem 1rem 3rem;max-width:62rem;margin:0 auto}
+.grupo{display:flex;align-items:center;gap:.5rem;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;margin:1.3rem 0 .5rem;color:var(--tx2)}
+.grupo span{background:var(--card2);border-radius:1rem;padding:0 .5rem;font-size:.75rem}
+.grupo.g-atrasadas{color:var(--red)} .grupo.g-hoje{color:var(--amber)}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:.8rem;padding:.8rem .9rem;margin-bottom:.55rem}
+.card.atrasada{border-left-color:var(--red)} .card.hoje{border-left-color:var(--amber)} .card.semdono{border-left-color:var(--gold)}
+.card.feita .titulo{text-decoration:line-through;color:var(--tx3)}
+.l1{display:flex;gap:.7rem;align-items:flex-start}
+.chk{flex:none;width:1.7rem;height:1.7rem;border-radius:50%;border:2px solid var(--tx3);background:none;margin-top:.05rem;display:flex;align-items:center;justify-content:center;color:#17120a;font-weight:900}
+.chk.on{background:var(--green);border-color:var(--green)}
+.titulo{flex:1;font-size:1.08rem;font-weight:500;word-break:break-word}
+.del{background:none;border:0;color:var(--tx3);font-size:1.3rem;padding:0 .3rem;line-height:1}
+.l2{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;margin:.55rem 0 0 2.4rem}
+.chip{display:inline-flex;align-items:center;gap:.2rem;background:var(--card2);border:1px solid var(--line);border-radius:2rem;padding:.12rem .25rem .12rem .65rem;font-size:.85rem}
+.chip .x{background:none;border:0;color:var(--tx3);padding:0 .35rem;font-size:1rem;line-height:1}
+.badge{font-size:.78rem;border-radius:.4rem;padding:.12rem .5rem;background:var(--card2);color:var(--tx2)}
+.badge.red{background:#34161a;color:var(--red)} .badge.amber{background:#33280f;color:var(--amber)} .badge.gold{background:#2c2415;color:var(--gold)}
+.l3{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.6rem 0 0 2.4rem}
+.l3 select,.l3 input[type=date]{font-size:.9rem;padding:.3rem .5rem}
+.obs{width:calc(100% - 2.4rem);margin:.55rem 0 0 2.4rem;font-size:.9rem;resize:vertical;min-height:2.1rem}
+.vazio{text-align:center;color:var(--tx2);padding:3rem 1rem}
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#2b1a18;border:1px solid #5a2a24;color:#f3b5ac;padding:.6rem 1rem;border-radius:.7rem;font-size:.9rem;z-index:20;max-width:90vw}
+@media (max-width:640px){ .l2,.l3,.obs{margin-left:0;width:100%} }
+</style>
+</head>
+<body>
+
+<section id="login" hidden>
+  <form class="login-box" id="f-login" autocomplete="on">
+    <img src="icon.png" alt="" onerror="this.style.display='none'">
+    <h1>Gestão do CEO</h1>
+    <input type="email" id="l-email" placeholder="E-mail" autocomplete="username" required>
+    <input type="password" id="l-senha" placeholder="Senha" autocomplete="current-password" required>
+    <button type="submit" id="l-ok">Entrar</button>
+    <p class="erro" id="l-erro"></p>
+  </form>
+</section>
+
+<section id="app" hidden>
+  <header>
+    <div class="topo">
+      <img src="icon.png" alt="" onerror="this.style.display='none'">
+      <h1>Visão do CEO</h1>
+      <div class="kpis">
+        <div class="kpi red"><b id="k-atr">0</b><span>atrasadas</span></div>
+        <div class="kpi amber"><b id="k-hoje">0</b><span>vencem hoje</span></div>
+        <div class="kpi"><b id="k-sd">0</b><span>sem dono</span></div>
+      </div>
+      <button class="ghost" id="b-ipad" type="button" title="Letra grande e tela sempre acesa">Modo iPad</button>
+      <button class="ghost" id="b-sair" type="button">Sair</button>
+    </div>
+    <div class="barra">
+      <div class="tabs" id="tabs"></div>
+      <select id="s-pessoa" aria-label="Filtrar por pessoa"></select>
+      <button class="novo" id="b-novo" type="button">+ Nova tarefa</button>
+    </div>
+  </header>
+
+  <div class="aviso" id="aviso" hidden></div>
+
+  <form id="form" hidden>
+    <input type="text" id="n-titulo" placeholder="O que precisa ser feito?" autocomplete="off" maxlength="300">
+    <div class="linha"><span class="rot">Para</span><span id="n-pessoas"></span></div>
+    <div class="linha">
+      <span class="rot">Prazo</span>
+      <input type="date" id="n-prazo">
+      <button type="button" class="mini" data-prazo="0">Hoje</button>
+      <button type="button" class="mini" data-prazo="1">Amanhã</button>
+      <button type="button" class="mini" data-prazo="">Sem prazo</button>
+    </div>
+    <div class="linha"><input type="text" id="n-obs" placeholder="Observação (opcional)" autocomplete="off"></div>
+    <div class="linha">
+      <button class="novo" type="submit">Criar tarefa</button>
+      <button class="ghost" type="button" id="n-cancela">Cancelar</button>
+    </div>
+  </form>
+
+  <main id="lista"></main>
+</section>
+
+<div id="toast" hidden></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut }
+  from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import { getFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, serverTimestamp }
+  from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCBwyYlHQ_-dHH9wyBsTuc-cjfTkU6aJ1U",
+  authDomain: "pendencias-ricardo.firebaseapp.com",
+  projectId: "pendencias-ricardo",
+  storageBucket: "pendencias-ricardo.firebasestorage.app",
+  messagingSenderId: "1068379257136",
+  appId: "1:1068379257136:web:940ac9798f6a45ed9430f5"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+/* ---------- utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const p2 = (n) => String(n).padStart(2, '0');
+const ymd = (d) => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+const hojeStr = () => ymd(new Date());
+function diasEntre(a, b) { // b - a, em dias, datas YYYY-MM-DD
+  const [ya, ma, da] = a.split('-').map(Number), [yb, mb, dbb] = b.split('-').map(Number);
+  return Math.round((Date.UTC(yb, mb - 1, dbb) - Date.UTC(ya, ma - 1, da)) / 864e5);
+}
+const fmtData = (s) => s.slice(8, 10) + '/' + s.slice(5, 7);
+const diaSemana = (s) => new Date(s + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+const tsMs = (v) => (v && typeof v.toMillis === 'function') ? v.toMillis() : (typeof v === 'number' ? v : 0);
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, 5000);
+}
+
+const STATUS = [['aberta', 'Aberta'], ['andamento', 'Em andamento'], ['travada', 'Travada'], ['concluida', 'Concluída']];
+const ABAS = [['urgentes', 'Atrasadas e hoje'], ['abertas', 'Abertas'], ['semdono', 'Sem dono'], ['concluidas', 'Concluídas']];
+
+/* ---------- estado ---------- */
+let pessoas = [], tarefas = [], carregou = { p: false, t: false };
+let aba = 'urgentes', filtroPessoa = '', novaSel = new Set();
+let unsubs = [], pendente = false;
+
+const ativas = () => pessoas.filter((p) => p.ativo !== false);
+
+// Nome curto: apelido entre parênteses, senão o primeiro nome; se repetir, acrescenta a inicial do sobrenome.
+function mapaNomes() {
+  const base = {};
+  pessoas.forEach((p) => {
+    const ap = /\(([^)]+)\)/.exec(p.nome || '');
+    const partes = String(p.nome || p.id).replace(/\([^)]*\)/, '').trim().split(/\s+/);
+    base[p.id] = { curto: ap ? ap[1] : partes[0], inicial: partes.length > 1 ? partes[partes.length - 1][0] + '.' : '' };
+  });
+  const cont = {};
+  Object.values(base).forEach((b) => { cont[b.curto] = (cont[b.curto] || 0) + 1; });
+  const out = {};
+  Object.entries(base).forEach(([id, b]) => { out[id] = cont[b.curto] > 1 && b.inicial ? b.curto + ' ' + b.inicial : b.curto; });
+  return out;
+}
+let nomes = {};
+const nome = (id) => nomes[id] || id;
+
+/* ---------- regras de listagem ---------- */
+const aberta = (t) => t.status !== 'concluida';
+const semDono = (t) => !(t.responsaveis || []).length;
+function grupoDe(t, hoje) {
+  if (!t.prazo) return 'semprazo';
+  const d = diasEntre(hoje, t.prazo);
+  return d < 0 ? 'atrasadas' : d === 0 ? 'hoje' : 'proximas';
+}
+const FILTROS = {
+  urgentes: (t, h) => aberta(t) && t.prazo && diasEntre(h, t.prazo) <= 0,
+  abertas: (t) => aberta(t),
+  semdono: (t) => aberta(t) && semDono(t),
+  concluidas: (t) => !aberta(t),
+};
+function ordenar(lista) {
+  return lista.slice().sort((a, b) => {
+    if (a.prazo && b.prazo && a.prazo !== b.prazo) return a.prazo < b.prazo ? -1 : 1;
+    if (!!a.prazo !== !!b.prazo) return a.prazo ? -1 : 1;
+    return tsMs(a.criadaEm) - tsMs(b.criadaEm);
+  });
+}
+
+/* ---------- renderização ---------- */
+function visiveis(hoje) {
+  let l = tarefas;
+  if (filtroPessoa) l = l.filter((t) => (t.responsaveis || []).includes(filtroPessoa));
+  return l.filter((t) => FILTROS[aba](t, hoje));
+}
+
+function renderTopo(hoje) {
+  let base = tarefas;
+  if (filtroPessoa) base = base.filter((t) => (t.responsaveis || []).includes(filtroPessoa));
+  $('#k-atr').textContent = base.filter((t) => aberta(t) && t.prazo && diasEntre(hoje, t.prazo) < 0).length;
+  $('#k-hoje').textContent = base.filter((t) => aberta(t) && t.prazo && diasEntre(hoje, t.prazo) === 0).length;
+  $('#k-sd').textContent = tarefas.filter((t) => aberta(t) && semDono(t)).length;
+  $('#tabs').innerHTML = ABAS.map(([k, rot]) => {
+    const n = base.filter((t) => FILTROS[k](t, hoje)).length;
+    return `<button class="tab${k === aba ? ' on' : ''}" type="button" data-aba="${k}">${rot}<small>${n}</small></button>`;
+  }).join('');
+  const sel = $('#s-pessoa');
+  sel.innerHTML = '<option value="">Todas as pessoas</option>' + ativas()
+    .slice().sort((a, b) => nome(a.id).localeCompare(nome(b.id), 'pt-BR'))
+    .map((p) => `<option value="${esc(p.id)}"${p.id === filtroPessoa ? ' selected' : ''}>${esc(nome(p.id))}</option>`).join('');
+}
+
+function renderChipsNova() {
+  $('#n-pessoas').innerHTML = ativas().slice().sort((a, b) => nome(a.id).localeCompare(nome(b.id), 'pt-BR'))
+    .map((p) => `<button type="button" class="pchip${novaSel.has(p.id) ? ' on' : ''}" data-pessoa="${esc(p.id)}">${esc(nome(p.id))}</button>`).join(' ');
+}
+
+function htmlTarefa(t, hoje) {
+  const feita = t.status === 'concluida';
+  const resp = t.responsaveis || [];
+  const g = grupoDe(t, hoje);
+  const cls = ['card'];
+  if (feita) cls.push('feita'); else if (g === 'atrasadas') cls.push('atrasada'); else if (g === 'hoje') cls.push('hoje');
+  if (!feita && !resp.length) cls.push('semdono');
+
+  let prazo = '<span class="badge">sem prazo</span>';
+  if (t.prazo) {
+    const d = diasEntre(hoje, t.prazo);
+    if (feita) prazo = `<span class="badge">${fmtData(t.prazo)}</span>`;
+    else if (d < 0) prazo = `<span class="badge red">⚠ ${fmtData(t.prazo)} · ${-d}d atrasada</span>`;
+    else if (d === 0) prazo = '<span class="badge amber">Hoje</span>';
+    else if (d === 1) prazo = '<span class="badge">Amanhã</span>';
+    else prazo = `<span class="badge">${esc(diaSemana(t.prazo))} ${fmtData(t.prazo)}</span>`;
+  }
+  const ia = t.prazoDefinidoPorIA ? '<span class="badge gold" title="Prazo sugerido pela IA. Mude com um toque.">prazo da IA</span>' : '';
+  const origem = t.origem === 'fathom' ? `<span class="badge">Fathom${t.reuniao ? ' · ' + esc(t.reuniao) : ''}</span>`
+    : t.origem === 'time' ? '<span class="badge">pedida pelo time</span>' : '';
+
+  const chips = resp.map((id) =>
+    `<span class="chip">${esc(nome(id))}<button class="x" type="button" data-acao="rm-resp" data-id="${esc(t.id)}" data-p="${esc(id)}" aria-label="Remover ${esc(nome(id))}">×</button></span>`).join('');
+  const livres = ativas().filter((p) => !resp.includes(p.id)).sort((a, b) => nome(a.id).localeCompare(nome(b.id), 'pt-BR'));
+  const addSel = livres.length ? `<select data-acao="add-resp" data-id="${esc(t.id)}" aria-label="Adicionar responsável"><option value="">${resp.length ? '+ responsável' : 'Atribuir a…'}</option>${
+    livres.map((p) => `<option value="${esc(p.id)}">${esc(nome(p.id))}</option>`).join('')}</select>` : '';
+
+  return `<article class="${cls.join(' ')}" data-tid="${esc(t.id)}">
+    <div class="l1">
+      <button class="chk${feita ? ' on' : ''}" type="button" data-acao="concluir" data-id="${esc(t.id)}" aria-label="${feita ? 'Reabrir' : 'Concluir'}">${feita ? '✓' : ''}</button>
+      <div class="titulo">${esc(t.titulo)}</div>
+      <button class="del" type="button" data-acao="excluir" data-id="${esc(t.id)}" aria-label="Excluir">×</button>
+    </div>
+    <div class="l2">${chips}${resp.length ? '' : '<span class="badge gold">sem dono</span>'}${prazo}${ia}${origem}</div>
+    <div class="l3">
+      <select data-acao="status" data-id="${esc(t.id)}" aria-label="Status">${STATUS.map(([v, r]) => `<option value="${v}"${(t.status || 'aberta') === v ? ' selected' : ''}>${r}</option>`).join('')}</select>
+      <input type="date" data-acao="prazo" data-id="${esc(t.id)}" value="${esc(t.prazo || '')}" aria-label="Prazo">
+      ${addSel}
+    </div>
+    <textarea class="obs" rows="${t.observacoes ? 2 : 1}" data-acao="obs" data-id="${esc(t.id)}" placeholder="Observação…">${esc(t.observacoes || '')}</textarea>
+  </article>`;
+}
+
+function renderLista(hoje) {
+  const el = $('#lista');
+  const foco = document.activeElement;
+  // Não redesenha enquanto o Ricardo digita numa observação: espera ele sair do campo.
+  if (foco && el.contains(foco) && (foco.tagName === 'TEXTAREA' || (foco.tagName === 'INPUT' && foco.type === 'text'))) {
+    pendente = true; return;
+  }
+  pendente = false;
+  if (!carregou.t || !carregou.p) { el.innerHTML = '<div class="vazio">Carregando…</div>'; return; }
+  let l = visiveis(hoje);
+  if (aba === 'concluidas') {
+    l = l.slice().sort((a, b) => tsMs(b.concluidaEm) - tsMs(a.concluidaEm)).slice(0, 60);
+    el.innerHTML = l.length ? l.map((t) => htmlTarefa(t, hoje)).join('') : '<div class="vazio">Nenhuma tarefa concluída ainda.</div>';
+    return;
+  }
+  l = ordenar(l);
+  if (!l.length) {
+    const msg = { urgentes: 'Nada atrasado nem vencendo hoje. 🎉', abertas: 'Nenhuma tarefa aberta.', semdono: 'Nenhuma tarefa sem dono.' }[aba];
+    el.innerHTML = `<div class="vazio">${msg}</div>`; return;
+  }
+  const rotulos = { atrasadas: 'Atrasadas', hoje: 'Vencem hoje', proximas: 'Próximas', semprazo: 'Sem prazo' };
+  const grupos = {};
+  l.forEach((t) => { (grupos[grupoDe(t, hoje)] ||= []).push(t); });
+  el.innerHTML = ['atrasadas', 'hoje', 'proximas', 'semprazo'].filter((k) => grupos[k]).map((k) =>
+    `<h3 class="grupo g-${k}">${rotulos[k]} <span>${grupos[k].length}</span></h3>` + grupos[k].map((t) => htmlTarefa(t, hoje)).join('')).join('');
+}
+
+function render() {
+  nomes = mapaNomes();
+  const hoje = hojeStr();
+  renderTopo(hoje);
+  renderChipsNova();
+  renderLista(hoje);
+  const av = $('#aviso');
+  if (carregou.p && !ativas().length) {
+    av.textContent = 'Nenhuma pessoa encontrada na coleção "pessoas". Rode a importação (LEIA-ME.md, passo 5).';
+    av.className = 'aviso info'; av.hidden = false;
+  } else if (av.className.includes('info')) av.hidden = true;
+}
+
+/* ---------- dados ---------- */
+function aoErro(err) {
+  const av = $('#aviso');
+  av.className = 'aviso';
+  av.textContent = err && err.code === 'permission-denied'
+    ? 'Este login não tem permissão para ler os dados. Confira se o UID dele está nas regras do Firestore (LEIA-ME.md, passo 3).'
+    : 'Erro ao carregar os dados: ' + (err && (err.code || err.message) || 'desconhecido');
+  av.hidden = false;
+}
+function assinar() {
+  carregou = { p: false, t: false };
+  unsubs.push(onSnapshot(collection(db, 'pessoas'), (s) => {
+    pessoas = s.docs.map((d) => ({ ...d.data(), id: d.id })); carregou.p = true; render();
+  }, aoErro));
+  unsubs.push(onSnapshot(collection(db, 'tarefas'), (s) => {
+    tarefas = s.docs.map((d) => ({ ...d.data(), id: d.id })); carregou.t = true; render();
+  }, aoErro));
+}
+function parar() { unsubs.forEach((u) => u && u()); unsubs = []; pessoas = []; tarefas = []; }
+
+const salvar = (id, dados) => updateDoc(doc(db, 'tarefas', id), dados).catch((e) => toast('Não consegui salvar: ' + (e.code || e.message)));
+const achar = (id) => tarefas.find((t) => t.id === id);
+
+/* ---------- ações ---------- */
+$('#lista').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-acao]'); if (!b) return;
+  const id = b.dataset.id, t = achar(id); if (!t) return;
+  if (b.dataset.acao === 'concluir') {
+    salvar(id, t.status === 'concluida' ? { status: 'aberta', concluidaEm: null } : { status: 'concluida', concluidaEm: serverTimestamp() });
+  } else if (b.dataset.acao === 'excluir') {
+    if (confirm('Excluir esta tarefa?\n\n' + t.titulo)) deleteDoc(doc(db, 'tarefas', id)).catch((er) => toast('Não consegui excluir: ' + (er.code || er.message)));
+  } else if (b.dataset.acao === 'rm-resp') {
+    salvar(id, { responsaveis: (t.responsaveis || []).filter((x) => x !== b.dataset.p) });
+  }
+});
+$('#lista').addEventListener('change', (e) => {
+  const c = e.target.closest('[data-acao]'); if (!c) return;
+  const id = c.dataset.id, t = achar(id); if (!t) return;
+  const a = c.dataset.acao;
+  if (a === 'status') {
+    const v = c.value;
+    salvar(id, v === 'concluida' ? { status: v, concluidaEm: serverTimestamp() } : { status: v, concluidaEm: null });
+  } else if (a === 'prazo') {
+    salvar(id, { prazo: c.value || '', prazoDefinidoPorIA: false });
+  } else if (a === 'add-resp' && c.value) {
+    salvar(id, { responsaveis: [...(t.responsaveis || []), c.value] });
+  } else if (a === 'obs') {
+    salvar(id, { observacoes: c.value.trim() });
+  }
+});
+$('#lista').addEventListener('focusout', () => { if (pendente) setTimeout(() => { if (pendente) render(); }, 150); });
+
+$('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-aba]'); if (b) { aba = b.dataset.aba; render(); } });
+$('#s-pessoa').addEventListener('change', (e) => { filtroPessoa = e.target.value; render(); });
+
+/* nova tarefa */
+const form = $('#form');
+$('#b-novo').addEventListener('click', () => {
+  form.hidden = !form.hidden;
+  if (!form.hidden) { if (filtroPessoa) novaSel = new Set([filtroPessoa]); renderChipsNova(); $('#n-titulo').focus(); }
+});
+$('#n-cancela').addEventListener('click', () => { form.hidden = true; });
+$('#n-pessoas').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pessoa]'); if (!b) return;
+  novaSel.has(b.dataset.pessoa) ? novaSel.delete(b.dataset.pessoa) : novaSel.add(b.dataset.pessoa);
+  renderChipsNova();
+});
+form.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-prazo]'); if (!b) return;
+  if (b.dataset.prazo === '') { $('#n-prazo').value = ''; return; }
+  const d = new Date(); d.setDate(d.getDate() + Number(b.dataset.prazo)); $('#n-prazo').value = ymd(d);
+});
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const titulo = $('#n-titulo').value.trim();
+  if (!titulo) { $('#n-titulo').focus(); return; }
+  const gestor = pessoas.find((p) => p.gestor === true);
+  // Sem await de propósito: offline, a tarefa aparece na hora e o Firestore envia quando a rede voltar.
+  addDoc(collection(db, 'tarefas'), {
+    titulo, responsaveis: [...novaSel], criadaPor: gestor ? gestor.id : 'ricardo-lemos', origem: 'ricardo',
+    reuniao: '', dataReuniao: '', prazo: $('#n-prazo').value || '', prazoDefinidoPorIA: false,
+    status: 'aberta', observacoes: $('#n-obs').value.trim(), criadaEm: serverTimestamp(), concluidaEm: null,
+  }).catch((er) => toast('Não consegui criar a tarefa: ' + (er.code || er.message)));
+  $('#n-titulo').value = ''; $('#n-obs').value = ''; $('#n-prazo').value = ''; novaSel = new Set();
+  renderChipsNova(); $('#n-titulo').focus();
+});
+
+/* ---------- modo iPad ---------- */
+let modoIpad = false, wl = null;
+async function acender() {
+  try {
+    if (modoIpad && 'wakeLock' in navigator && document.visibilityState === 'visible' && !wl) {
+      wl = await navigator.wakeLock.request('screen');
+      wl.addEventListener('release', () => { wl = null; });
+    }
+  } catch (e) { /* sem suporte ou negado: segue sem */ }
+}
+function aplicarIpad(on) {
+  modoIpad = on;
+  document.documentElement.classList.toggle('ipad', on);
+  $('#b-ipad').classList.toggle('on', on);
+  try { localStorage.setItem('ceo_ipad', on ? '1' : '0'); } catch (e) { /* ignora */ }
+  if (on) acender(); else if (wl) { wl.release(); wl = null; }
+}
+$('#b-ipad').addEventListener('click', () => aplicarIpad(!modoIpad));
+try { if (localStorage.getItem('ceo_ipad') === '1') aplicarIpad(true); } catch (e) { /* ignora */ }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { acender(); render(); } });
+setInterval(() => { if (!$('#app').hidden) render(); }, 60000); // vira o dia sem recarregar
+
+/* ---------- login ---------- */
+const MSG_LOGIN = {
+  'auth/invalid-credential': 'E-mail ou senha incorretos.', 'auth/wrong-password': 'E-mail ou senha incorretos.',
+  'auth/user-not-found': 'E-mail ou senha incorretos.', 'auth/invalid-email': 'E-mail inválido.',
+  'auth/too-many-requests': 'Muitas tentativas. Espere alguns minutos.', 'auth/network-request-failed': 'Sem conexão com a internet.',
+  'auth/unauthorized-domain': 'Este endereço não está autorizado no Firebase (LEIA-ME.md, "Domínio autorizado").',
+};
+$('#f-login').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const ok = $('#l-ok'); ok.disabled = true; $('#l-erro').textContent = '';
+  try { await signInWithEmailAndPassword(auth, $('#l-email').value.trim(), $('#l-senha').value); }
+  catch (er) { $('#l-erro').textContent = MSG_LOGIN[er.code] || ('Não foi possível entrar (' + (er.code || er.message) + ').'); }
+  ok.disabled = false;
+});
+$('#b-sair').addEventListener('click', () => signOut(auth));
+
+onAuthStateChanged(auth, (user) => {
+  parar();
+  $('#login').hidden = !!user; $('#app').hidden = !user;
+  if (user) { $('#l-senha').value = ''; assinar(); render(); }
+});
+</script>
+</body>
+</html>
