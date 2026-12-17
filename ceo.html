@@ -324,7 +324,7 @@ function renderLista(hoje) {
   if (!carregou.t || !carregou.p) { el.innerHTML = '<div class="vazio">Carregando…</div>'; return; }
   let l = visiveis(hoje);
   if (aba === 'concluidas') {
-    l = l.slice().sort((a, b) => tsMs(b.concluidaEm) - tsMs(a.concluidaEm)).slice(0, 60);
+    l = l.slice().sort((a, b) => (tsMs(b.concluidaEm) || tsMs(b.criadaEm)) - (tsMs(a.concluidaEm) || tsMs(a.criadaEm))).slice(0, 60);
     el.innerHTML = l.length ? l.map((t) => htmlTarefa(t, hoje)).join('') : '<div class="vazio">Nenhuma tarefa concluída ainda.</div>';
     return;
   }
@@ -368,7 +368,7 @@ function assinar() {
     pessoas = s.docs.map((d) => ({ ...d.data(), id: d.id })); carregou.p = true; render();
   }, aoErro));
   unsubs.push(onSnapshot(collection(db, 'tarefas'), (s) => {
-    tarefas = s.docs.map((d) => ({ ...d.data(), id: d.id })); carregou.t = true; render();
+    tarefas = s.docs.map((d) => ({ ...d.data(), id: d.id })).filter((t) => !t.removida); carregou.t = true; render();
   }, aoErro));
 }
 function parar() { unsubs.forEach((u) => u && u()); unsubs = []; pessoas = []; tarefas = []; }
